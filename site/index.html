@@ -1653,7 +1653,7 @@ function photosBlock(id){const box=$('#evFotos');if(!box)return;const fotos=((EV
   box.innerHTML=`<div class="row"><div><p class="eyebrow">Galería</p><h2>Fotos del campeonato</h2></div>
    ${ASSETS&&DB&&CAN_EDIT?`<label class="edit-btn primary upload">Subir fotos<input type="file" id="fileUp" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label>`:''}</div>
    <span class="msg" id="msg-fotos"></span>
-   ${fotos.length?`<div class="photos">${fotos.map((f,i)=>`<div class="photo"><button class="open" data-photo="${i}" aria-label="Ampliar foto ${i+1}"><img src="/_blob/${encodeURIComponent(f.id)}" alt="Foto ${i+1} de ${esc(EVENTS.find(x=>x.id===id).name)}" loading="lazy"></button>${CAN_EDIT&&DB?`<button class="del" data-del="${i}">Quitar</button>`:''}</div>`).join('')}</div>`
+   ${fotos.length?`<div class="photos">${fotos.map((f,i)=>`<div class="photo"><button class="open" data-photo="${i}" aria-label="Ampliar foto ${i+1}"><img src="${blob(f.id)}" alt="Foto ${i+1} de ${esc(EVENTS.find(x=>x.id===id).name)}" loading="lazy"></button>${CAN_EDIT&&DB?`<button class="del" data-del="${i}">Quitar</button>`:''}</div>`).join('')}</div>`
    :`<div class="empty-photos">Todavía no hay fotos de este campeonato.${ASSETS&&CAN_EDIT?' Usa “Subir fotos” para agregar las primeras.':''}</div>`}`}
 function resultsBlock(id){const box=$('#evRes');if(!box)return;const R=RESULTS[id],i=Math.min(resTab[id]||0,R.divs.length-1),dv=R.divs[i];
   const medal=p=>p===1?'gold':p===2?'silver':p===3?'bronze':'';
@@ -1679,7 +1679,7 @@ document.addEventListener('click',async e=>{
   const ca=e.target.closest('[data-cancel]');if(ca){editing[ca.dataset.cancel]=false;renderEventDyn(id);return}
   const sv=e.target.closest('[data-save]');if(sv){const f=sv.dataset.save,msg=$('#msg-'+f);sv.disabled=true;msg.className='msg';msg.textContent='Guardando…';
     try{await saveField(id,{[f]:$('#ta-'+f).value.trim()});editing[f]=false;renderEventDyn(id)}catch(err){sv.disabled=false;msg.className='msg err';msg.textContent='No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.'}return}
-  const ph=e.target.closest('[data-photo]');if(ph){const f=(EVDATA[id].fotos||[])[+ph.dataset.photo];if(f)openImg('/_blob/'+encodeURIComponent(f.id),EVENTS.find(x=>x.id===id).name);return}
+  const ph=e.target.closest('[data-photo]');if(ph){const f=(EVDATA[id].fotos||[])[+ph.dataset.photo];if(f)openImg(blob(f.id),EVENTS.find(x=>x.id===id).name);return}
   const dl=e.target.closest('[data-del]');if(dl){if(!dl.classList.contains('sure')){dl.classList.add('sure');dl.textContent='¿Quitar? Toca otra vez';setTimeout(()=>{if(dl.isConnected){dl.classList.remove('sure');dl.textContent='Quitar'}},4000);return}
     const i=+dl.dataset.del,fotos=[...((EVDATA[id]||{}).fotos||[])];const [gone]=fotos.splice(i,1);
     try{await saveField(id,{fotos});renderEventDyn(id);if(ASSETS&&gone)ASSETS.delete(gone.id).catch(()=>{})}catch(_){$('#msg-fotos').className='msg err';$('#msg-fotos').textContent='No se pudo quitar la foto.'}}
